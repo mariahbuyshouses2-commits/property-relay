@@ -69,11 +69,13 @@ declare
   ws uuid;
 begin
   if me is null then raise exception 'not signed in'; end if;
+  perform pg_advisory_xact_lock(hashtext(me::text));
   insert into members (workspace_id, user_id, email)
     select workspace_id, me, my_email from invites where lower(email) = my_email
     on conflict do nothing;
   delete from invites where lower(email) = my_email;
-  select workspace_id into ws from members where user_id = me order by created_at limit 1;
+  select m.workspace_id into ws from members m where m.user_id = me
+    order by (select count(*) from items i where i.workspace_id = m.workspace_id) desc, m.created_at limit 1;
   if ws is null then
     insert into workspaces default values returning id into ws;
     insert into members (workspace_id, user_id, email, role) values (ws, me, my_email, 'owner');

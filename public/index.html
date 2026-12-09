@@ -1139,10 +1139,12 @@ function gate(kind, msg) {
   const f = $("#login"); if (f) f.addEventListener("submit", async e => { e.preventDefault(); const email = $("#lg-email").value.trim(); $("#lg-msg").textContent = "Sending…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } }); $("#lg-msg").textContent = error ? error.message : `Check ${email} for your sign-in link.`; });
 }
-async function start(session) {
+let starting = null;
+function start(session) { return starting || (starting = start1(session)); }
+async function start1(session) {
   if (ready) return; ME = session.user;
   try { const { data, error } = await sb.rpc("bootstrap"); if (error) throw error; WS = data; await load(); }
-  catch (e) { gate("error", e.message); return; }
+  catch (e) { starting = null; gate("error", e.message); return; }
   subscribe(); ready = true; $("#gate").hidden = true; $("#me-email").textContent = ME.email || "";
   const pill = $("#mode-pill"); if (CFG.sms !== "live") { pill.hidden = false; pill.textContent = "Texts in test mode"; }
   if (/access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + "#today");
