@@ -230,6 +230,36 @@ html.a11y-ul .btn,html.a11y-ul .nav,html.a11y-ul a{text-decoration:underline}
 .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;font-weight:600;text-align:left}.stack td:empty{display:none}
 .rail .mkl{display:none}
 }
+
+/* ---------- lead acquisition ---------- */
+.acq-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:-6px 0 20px;padding-bottom:0}
+.acq-tab{padding:10px 12px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px}
+.acq-tab:hover{color:var(--ink)}.acq-tab.on{color:var(--plum);border-bottom-color:var(--plum)}
+.acq-tab b{font-size:11px;background:var(--amb-s);color:var(--amb);border-radius:999px;padding:1px 7px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 12px;margin-top:6px}
+.fgrid input,.fgrid select,.maptools input,#ps-loc,#ps-radius,#ps-size,#ps-preset,.drawer input[type=text],.drawer input[type=number],.drawer input[type=date],.drawer select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px}
+#ps-size,#ps-preset{width:auto}
+.cks{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px}.ck{display:flex;gap:6px;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
+.small{font-size:13px}.sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ac{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:4px;display:none;z-index:35;max-height:280px;overflow:auto}
+.ac.show{display:block}.ac button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}.ac button:hover{background:var(--grey)}.ac small{color:var(--muted);margin-left:6px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+#map{height:min(62vh,620px);border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--grey)}
+.mapside{max-height:calc(min(62vh,620px) + 50px);overflow:auto}
+.mlist{list-style:none;margin:10px 0 0;padding:0}.mlist li{display:flex;gap:8px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line)}.mlist li.on{background:var(--plum-s);border-radius:10px}
+.mlist button{background:none;border:0;text-align:left;cursor:pointer;padding:0;flex:1}.mlist small{display:block;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pin{--c:#6B6570;background:var(--c);color:#fff;border:2px solid #fff;border-radius:999px;font:700 11px/1 Inter,sans-serif;padding:4px 6px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap}
+.pin.staged{background:#fff;color:var(--c);border-color:var(--c)}.pin.sel{outline:3px solid #6B2E5F;outline-offset:1px}
+.pboard{grid-template-columns:repeat(14,minmax(200px,1fr))}
+.listcard{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer}
+.bar{height:8px;background:var(--grey);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--plum)}
+.src{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.src.v{background:var(--grn-s);color:var(--grn)}.src.e{background:var(--blue-s);color:var(--blue)}.src.m{background:var(--grey);color:var(--muted)}.src.u{background:var(--amb-s);color:var(--amb)}.src.a{background:var(--plum-s);color:var(--plum)}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}.mapside{max-height:none}}
 </style>
 </head>
 <body>
@@ -262,6 +292,7 @@ html.a11y-ul .btn,html.a11y-ul .nav,html.a11y-ul a{text-decoration:underline}
 <button class="fab" type="button" data-act="calllog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Log a call</button>
 
 <script src="/vendor/supabase.js"></script>
+<script src="/acq.js" defer></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -355,9 +386,9 @@ function sampleData() {
   delete x.homes; return x;
 }
 /* ---------- live data: Supabase rows <-> S ---------- */
-const empty = () => ({ leads: [], deals: [], wos: [], inbox: [], homeList: [], msgs: [], events: [], apps: [], ack: {} });
+const empty = () => ({ leads: [], deals: [], wos: [], inbox: [], homeList: [], msgs: [], events: [], apps: [], props: [], plists: [], searches: [], ack: {} });
 let S = empty();
-const KINDS = { lead: "leads", deal: "deals", wo: "wos", inbox: "inbox", home: "homeList", msg: "msgs", event: "events", app: "apps" };
+const KINDS = { lead: "leads", deal: "deals", wo: "wos", inbox: "inbox", home: "homeList", msg: "msgs", event: "events", app: "apps", prop: "props", plist: "plists", ssearch: "searches" };
 let sb = null, WS = null, CFG = {}, ME = null, last = {}, saveTimer = null, ready = false, flushing = Promise.resolve();
 const save = () => { if (!ready) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => { flushing = flushing.then(flush); }, 250); };
 const saveNow = () => { clearTimeout(saveTimer); flushing = flushing.then(flush); return flushing; };
@@ -550,11 +581,12 @@ const costOf = id => { const h = home(id); return h.stopped ? h.stopped : h.rent
 
 /* ---------- routing ---------- */
 const ROUTES = ["today", "leads", "deals", "work", "calendar"];
-let route = "today", dealId = null;
+let route = "today", dealId = null, leadSub = "overview";
 function readHash() {
   const h = location.hash.slice(1);
   if (h.startsWith("deal-") && deal(h.slice(5))) { route = "deals"; dealId = h.slice(5); }
-  else { route = ROUTES.includes(h) ? h : "today"; dealId = null; }
+  else if (h.startsWith("leads/")) { route = "leads"; leadSub = h.slice(6) || "overview"; dealId = null; }
+  else { route = ROUTES.includes(h) ? h : "today"; dealId = null; if (h === "leads") leadSub = "overview"; }
 }
 function go(r) { location.hash = r; }
 
@@ -562,7 +594,7 @@ function go(r) { location.hash = r; }
 function badges() {
   const n = needs();
   $("#b-today").textContent = n.length || "";
-  $("#b-leads").textContent = S.leads.filter(l => !l.done && days(l.next.date) <= 0).length || "";
+  $("#b-leads").textContent = S.leads.filter(l => !l.done && days(l.next.date) <= 0).length + S.props.filter(p => p.stage && p.next && p.next.date && p.next.date <= ymd(new Date()) && !["dead", "closed"].includes(p.stage)).length || "";
   $("#b-deals").textContent = S.deals.reduce((a, d) => a + d.fus.filter(f => !f.done && f.blocker).length, 0) || "";
   $("#b-work").textContent = S.wos.filter(w => (w.stage === "order" && (!w.approved || w.wait)) || w.stage === "invoiced").length + S.inbox.length || "";
   const r = reminders().filter(x => x.n <= 1).length;
@@ -573,7 +605,7 @@ function render() {
   const v = { today: vToday, leads: vLeads, deals: dealId ? vDeal : vDeals, work: vWork, calendar: vCal }[route];
   $("#view").innerHTML = v();
   if (route === "today") drawMap();
-  if (route === "leads") bindDrag();
+  if (route === "leads") { if (leadSub === "prelisting" || !window.ACQ) bindDrag(); if (window.ACQ) ACQ.after(); }
   badges(); save();
 }
 
@@ -723,7 +755,8 @@ function driveVan(to, label) {
 
 /* ---------- LEADS ---------- */
 const LSTAGES = [["new", "New"], ["contacted", "Contacted"], ["appt", "Appointment set"], ["agreement", "Agreement out"]];
-function vLeads() {
+function vLeads() { return window.ACQ ? ACQ.view(leadSub, vPrelisting) : vPrelisting(); }
+function vPrelisting() {
   const open = S.leads.filter(l => !l.done), conv = S.leads.filter(l => l.done);
   const due = open.filter(l => days(l.next.date) <= 0).length;
   return `<div class="row" style="align-items:flex-start"><div class="sp"><h1>Pre-listing leads</h1><p class="lede">${open.length} owners not yet listed · ${money(open.reduce((a, l) => a + l.value, 0))} in estimated value · ${due} follow-up${due === 1 ? "" : "s"} due today or late. Drag a card to move its stage.</p></div><button class="btn p" data-act="newlead">Add lead</button></div>
@@ -927,7 +960,7 @@ function dBell() {
 let drawerState = null;
 function openDrawer(kind, id) {
   drawerState = [kind, id];
-  const html = kind === "lead" ? dLead(lead(id)) : kind === "wo" ? dWo(wo(id)) : kind === "home" ? dHome(id) : kind === "bell" ? dBell() : "";
+  const html = kind === "prop" && window.ACQ ? ACQ.drawer(id) : kind === "lead" ? dLead(lead(id)) : kind === "wo" ? dWo(wo(id)) : kind === "home" ? dHome(id) : kind === "bell" ? dBell() : "";
   if (!$("#drawer").classList.contains("show")) lastFocus = document.activeElement;
   $("#drawer").innerHTML = html; $("#drawer").classList.add("show"); $("#scrim").classList.add("show");
   if (!refreshing) setTimeout(() => { const f = $("#drawer").querySelector("button,select,input,textarea"); f && f.focus(); }, 60);
@@ -1124,6 +1157,7 @@ $("#q").addEventListener("input", () => {
     ...S.deals.filter(d => (d.addr + d.parties.map(p => p[1]).join(" ")).toLowerCase().includes(q)).map(d => ({ t: d.addr, s: "Deal · " + d.stage, go: "deal-" + d.id })),
     ...S.wos.filter(w => (w.vendor + w.id + w.scope).toLowerCase().includes(q)).map(w => ({ t: w.vendor, s: `${w.id} · ${shortAddr(home(w.home).addr)}`, open: "wo:" + w.id })),
     ...HOMES.filter(h => h.addr.toLowerCase().includes(q)).map(h => ({ t: h.addr, s: "Property · " + STATE_LABEL[h.state], open: "home:" + h.id })),
+    ...(window.ACQ ? ACQ.search(q).map(p => ({ t: p.address, s: (p.stage ? "Lead · " + ACQ.stageName(p.stage) : "Saved property") + (p.city ? " · " + p.city : ""), open: "prop:" + p.id })) : []),
   ].slice(0, 8);
   R.innerHTML = hits.map(h => `<button ${h.open ? `data-open="${h.open}"` : `data-go="${h.go}"`}>${esc(h.t)}<small>${esc(h.s)}</small></button>`).join("") || `<p class="muted" style="padding:8px 12px;margin:0">No matches.</p>`;
   R.classList.add("show");
@@ -1141,6 +1175,7 @@ function gate(kind, msg) {
 }
 let starting = null;
 function start(session) { return starting || (starting = start1(session)); }
+window.PR = { get S() { return S; }, save, saveNow, render, go, modal, closeModal, closeAll, toast, api, openDrawer, refreshDrawer: () => refreshDrawer(), get ME() { return ME; }, WS: () => WS, sb: () => sb };
 async function start1(session) {
   if (ready) return; ME = session.user;
   try { const { data, error } = await sb.rpc("bootstrap"); if (error) throw error; WS = data; await load(); }
