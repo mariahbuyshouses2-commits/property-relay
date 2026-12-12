@@ -44,14 +44,16 @@ export function cleanSearch(p = {}) {
 export function slim(d) {
   const a = d.address || {};
   return {
-    id: String(d.id ?? d.propertyId ?? ""), address: a.address || [a.house, a.street].filter(Boolean).join(" "),
+    id: String(d.id ?? d.propertyId ?? ""), address: a.street || [a.house, a.street].filter(Boolean).join(" ") || String(a.address || "").split(",")[0],
     street: a.street || "", city: a.city || "", state: a.state || "", zip: a.zip || "", county: a.county || "",
     lat: d.latitude ?? null, lng: d.longitude ?? null, type: d.propertyType || "", beds: d.bedrooms ?? null, baths: d.bathrooms ?? null,
-    sqft: d.squareFeet ?? null, yearBuilt: d.yearBuilt ?? null, value: d.estimatedValue ?? null, equity: d.estimatedEquity ?? null,
-    equityPct: d.equityPercent ?? null, mortgage: d.openMortgageBalance ?? null, lastSaleDate: d.lastSaleDate || null, lastSaleAmount: d.lastSaleAmount ?? null,
+    sqft: d.squareFeet ?? null, yearBuilt: d.yearBuilt ?? null, value: num(d.estimatedValue), equity: num(d.estimatedEquity),
+    equityPct: d.equityPercent ?? null, mortgage: num(d.openMortgageBalance), lastSaleDate: d.lastSaleDate || null, lastSaleAmount: num(d.lastSaleAmount),
     yearsOwned: d.yearsOwned ?? null, owner: [d.owner1FirstName, d.owner1LastName].filter(Boolean).join(" ") || null,
-    mail: d.mailAddress ? [d.mailAddress.address, d.mailAddress.city, d.mailAddress.state, d.mailAddress.zip].filter(Boolean).join(", ") : null,
+    mail: d.mailAddress ? (/,/.test(d.mailAddress.address || "") ? d.mailAddress.address : [d.mailAddress.address, d.mailAddress.city, d.mailAddress.state, d.mailAddress.zip].filter(Boolean).join(", ")) : null,
     flags: ["absenteeOwner","outOfStateAbsenteeOwner","vacant","highEquity","freeClear","preForeclosure","foreclosure","auction","reo","taxLien","inherited","corporateOwned","cashBuyer","negativeEquity","mlsActive","mlsPending"].filter(k => d[k] === true),
     mlsStatus: d.mlsStatus || null, mlsPrice: d.mlsListingPrice ?? null,
   };
 }
+
+const num = v => v == null || v === "" || isNaN(+v) ? null : +v;
